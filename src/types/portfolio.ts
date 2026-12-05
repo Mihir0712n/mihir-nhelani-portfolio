@@ -51,6 +51,18 @@ export interface AboutConfig {
   }[];
 }
 
+export interface ProjectCaseStudy {
+  overview: string;
+  role: string;
+  timeline: string;
+  challenge: string;
+  solution: string;
+  keyFeatures: string[];
+  architectureHighlights: string[];
+  seoTitle: string;
+  seoDescription: string;
+}
+
 export interface ProjectItem {
   id: string;
   index: string;
@@ -63,6 +75,7 @@ export interface ProjectItem {
   technologies: string[];
   liveUrl?: string;
   liveUrlLabel?: string;
+  repoUrl?: string;
   image: {
     src: string;
     alt: string;
@@ -71,6 +84,7 @@ export interface ProjectItem {
   } | null;
   emptyStateLabel?: string;
   emptyStateNote?: string;
+  caseStudy: ProjectCaseStudy;
 }
 
 export interface ExperienceItem {

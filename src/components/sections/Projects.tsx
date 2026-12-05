@@ -1,8 +1,9 @@
 "use client";
 
 import Image from "next/image";
+import Link from "next/link";
 import { motion, useReducedMotion } from "framer-motion";
-import { ArrowUpRight, Layers } from "lucide-react";
+import { ArrowRight, ArrowUpRight } from "lucide-react";
 import { Container } from "@/components/ui/Container";
 import { SectionHeader } from "@/components/ui/SectionHeader";
 import { EDITORIAL_EASE, Reveal } from "@/components/motion/Reveal";
@@ -41,6 +42,7 @@ export function Projects({
         <div className="space-y-20 sm:space-y-28">
           {items.map((project, idx) => {
             const isReversed = idx % 2 === 1;
+            const caseStudyHref = `/projects/${project.id}`;
 
             return (
               <article
@@ -68,7 +70,12 @@ export function Projects({
                     </div>
 
                     <h3 className="mt-4 text-2xl font-semibold tracking-[-0.025em] text-ink sm:text-3xl">
-                      {project.title}
+                      <Link
+                        href={caseStudyHref}
+                        className="transition-colors hover:text-accent"
+                      >
+                        {project.title}
+                      </Link>
                     </h3>
                     <p className="mt-1 font-serif text-lg italic text-muted">
                       {project.subtitle}
@@ -90,28 +97,31 @@ export function Projects({
                       ))}
                     </div>
 
-                    {/* Live Link or Architectural Status */}
-                    <div className="mt-8">
-                      {project.liveUrl ? (
+                    {/* Case Study & Live Demo Links */}
+                    <div className="mt-8 flex flex-wrap items-center gap-3">
+                      <Link
+                        href={caseStudyHref}
+                        className="group inline-flex items-center gap-3 border border-ink bg-ink px-5 py-3 text-xs font-medium uppercase tracking-[0.16em] text-canvas transition-colors duration-300 hover:border-accent hover:bg-accent"
+                      >
+                        <span>Read Case Study</span>
+                        <ArrowRight className="h-4 w-4 transition-transform duration-300 group-hover:translate-x-1" />
+                      </Link>
+
+                      {project.liveUrl && (
                         <a
                           href={project.liveUrl}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="group inline-flex items-center gap-3 border border-ink bg-ink px-5 py-3 text-xs font-medium uppercase tracking-[0.16em] text-canvas transition-colors duration-300 hover:border-accent hover:bg-accent"
+                          className="group inline-flex items-center gap-2.5 border border-ink/25 bg-canvas px-5 py-3 text-xs font-medium uppercase tracking-[0.16em] text-ink transition-colors duration-300 hover:border-ink"
                         >
-                          <span>{project.liveUrlLabel ?? "View Project"}</span>
-                          <ArrowUpRight className="h-4 w-4 transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+                          <span>{project.liveUrlLabel ?? "Live Demo"}</span>
+                          <ArrowUpRight className="h-4 w-4 text-muted transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-ink" />
                         </a>
-                      ) : (
-                        <div className="inline-flex items-center gap-2.5 border border-rule bg-surface px-4 py-2.5 font-mono text-[11px] uppercase tracking-[0.14em] text-muted">
-                          <Layers className="h-3.5 w-3.5 text-accent" />
-                          <span>Full-Stack Case Study</span>
-                        </div>
                       )}
                     </div>
                   </Reveal>
 
-                  {/* Single Large Project Screenshot or Intentional Empty Preview Slot */}
+                  {/* Single Large Project Screenshot or Clickable Case Study Preview */}
                   <motion.div
                     initial={
                       prefersReduced
@@ -126,8 +136,12 @@ export function Projects({
                     }`}
                   >
                     {project.image ? (
-                      <div className="group border border-rule bg-surface p-2 sm:p-3 transition-colors duration-300 hover:border-ink/40">
-                        <div className="relative aspect-[16/9] w-full overflow-hidden bg-surface">
+                      <Link
+                        href={caseStudyHref}
+                        aria-label={`Read ${project.title} case study`}
+                        className="group block border border-rule bg-surface p-2 transition-colors duration-300 hover:border-ink/40 sm:p-3"
+                      >
+                        <div className="relative aspect-[2/1] w-full overflow-hidden bg-surface">
                           <Image
                             src={project.image.src}
                             alt={project.image.alt}
@@ -137,20 +151,21 @@ export function Projects({
                             className="h-full w-full object-cover object-top transition-transform duration-700 ease-out group-hover:scale-[1.015]"
                           />
                         </div>
-                      </div>
+                      </Link>
                     ) : (
-                      /* Intentional Empty Image Slot (No fake/generated/stock image) */
-                      <div
-                        aria-label={`${project.title} preview image slot empty`}
-                        className="border border-rule bg-surface p-2 sm:p-3"
+                      <Link
+                        href={caseStudyHref}
+                        aria-label={`Read ${project.title} case study`}
+                        className="group block border border-rule bg-surface p-2 transition-colors duration-300 hover:border-ink/40 sm:p-3"
                       >
-                        <div className="relative flex aspect-[16/9] w-full flex-col justify-between border border-dashed border-ink/20 bg-canvas p-6 sm:p-10">
+                        <div className="relative flex aspect-[16/9] w-full flex-col justify-between border border-dashed border-ink/20 bg-canvas p-6 transition-colors duration-300 group-hover:border-accent/50 sm:p-10">
                           <div className="flex items-center justify-between">
                             <span className="font-mono text-[11px] uppercase tracking-[0.18em] text-muted">
-                              {project.index} / Case Study Media
+                              {project.index} / Full-Stack Case Study
                             </span>
-                            <span className="border border-rule bg-surface px-2.5 py-1 font-mono text-[10px] uppercase tracking-[0.16em] text-accent">
-                              Empty Image Slot
+                            <span className="inline-flex items-center gap-1.5 border border-rule bg-surface px-2.5 py-1 font-mono text-[10px] uppercase tracking-[0.16em] text-accent">
+                              <span>View Architecture</span>
+                              <ArrowRight className="h-3 w-3 transition-transform duration-200 group-hover:translate-x-0.5" />
                             </span>
                           </div>
 
@@ -159,7 +174,7 @@ export function Projects({
                               {project.title}
                             </p>
                             <p className="mt-2 font-mono text-xs uppercase tracking-[0.14em] text-muted">
-                              {project.emptyStateLabel ?? "Preview Pending"}
+                              {project.emptyStateLabel ?? "Case Study Available"}
                             </p>
                             {project.emptyStateNote && (
                               <p className="mt-2 text-sm text-muted">
@@ -173,7 +188,7 @@ export function Projects({
                             <span>{project.technologies.join(" · ")}</span>
                           </div>
                         </div>
-                      </div>
+                      </Link>
                     )}
                   </motion.div>
                 </div>

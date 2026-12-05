@@ -1,7 +1,14 @@
 "use client";
 
+import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
-import { AnimatePresence, motion, useScroll, useMotionValueEvent } from "framer-motion";
+import {
+  AnimatePresence,
+  motion,
+  useMotionValueEvent,
+  useScroll,
+} from "framer-motion";
 import { ArrowUpRight, Menu, X } from "lucide-react";
 import { Container } from "@/components/ui/Container";
 import { EDITORIAL_EASE } from "@/components/motion/Reveal";
@@ -15,6 +22,11 @@ interface NavbarProps {
   cta: NavItem;
 }
 
+function getHashFromHref(href: string): string {
+  const hashIndex = href.indexOf("#");
+  return hashIndex >= 0 ? href.slice(hashIndex) : href;
+}
+
 export function Navbar({
   brandName,
   monogram,
@@ -22,6 +34,9 @@ export function Navbar({
   items,
   cta,
 }: NavbarProps) {
+  const pathname = usePathname();
+  const isHome = pathname === "/";
+  const isProjectsRoute = pathname.startsWith("/projects");
   const { scrollY } = useScroll();
   const [scrolled, setScrolled] = useState(false);
   const [activeSection, setActiveSection] = useState<string>("#home");
@@ -32,9 +47,17 @@ export function Navbar({
   });
 
   useEffect(() => {
+    if (!isHome) return;
+
     const sectionIds = items
-      .map((item) => item.href.replace("#", ""))
-      .filter(Boolean);
+      .map((item) => getHashFromHref(item.href).replace("#", ""))
+      .filter((id) => Boolean(id) && !id.startsWith("/"));
+
+    const observedElements = sectionIds
+      .map((id) => document.getElementById(id))
+      .filter((el): el is HTMLElement => Boolean(el));
+
+    if (observedElements.length === 0) return;
 
     const observer = new IntersectionObserver(
       (entries) => {
@@ -52,13 +75,10 @@ export function Navbar({
       }
     );
 
-    sectionIds.forEach((id) => {
-      const el = document.getElementById(id);
-      if (el) observer.observe(el);
-    });
+    observedElements.forEach((el) => observer.observe(el));
 
     return () => observer.disconnect();
-  }, [items]);
+  }, [isHome, items]);
 
   useEffect(() => {
     if (!mobileOpen) return;
@@ -85,8 +105,8 @@ export function Navbar({
           }`}
         >
           {/* Personal Monogram & Wordmark */}
-          <a
-            href="#home"
+          <Link
+            href="/"
             className="group flex items-center gap-3 text-ink"
             aria-label={`${brandName} — ${role}`}
           >
@@ -101,15 +121,18 @@ export function Navbar({
                 {role}
               </span>
             </span>
-          </a>
+          </Link>
 
           {/* Desktop Navigation Links */}
           <ul className="hidden items-center gap-7 lg:flex">
             {items.map((item) => {
-              const isActive = activeSection === item.href;
+              const itemHash = getHashFromHref(item.href);
+              const isActive =
+                (isHome && activeSection === itemHash) ||
+                (isProjectsRoute && itemHash === "#projects");
               return (
                 <li key={item.href}>
-                  <a
+                  <Link
                     href={item.href}
                     className={`relative py-1.5 text-[13px] font-medium tracking-wide transition-colors duration-200 ${
                       isActive ? "text-ink" : "text-muted hover:text-ink"
@@ -123,7 +146,7 @@ export function Navbar({
                         className="absolute right-0 bottom-0 left-0 h-[1.5px] bg-accent"
                       />
                     )}
-                  </a>
+                  </Link>
                 </li>
               );
             })}
@@ -131,13 +154,13 @@ export function Navbar({
 
           {/* Desktop Let's Talk CTA & Mobile Toggle */}
           <div className="flex items-center gap-3">
-            <a
+            <Link
               href={cta.href}
               className="group hidden items-center gap-2 border border-ink bg-ink px-4 py-2 text-xs font-medium uppercase tracking-[0.14em] text-canvas transition-colors duration-300 hover:border-accent hover:bg-accent sm:inline-flex"
             >
               <span>{cta.label}</span>
               <ArrowUpRight className="h-3.5 w-3.5 transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
-            </a>
+            </Link>
 
             <button
               type="button"
@@ -172,7 +195,7 @@ export function Navbar({
               <ul className="flex flex-col divide-y divide-rule">
                 {items.map((item, idx) => (
                   <li key={item.href}>
-                    <a
+                    <Link
                       href={item.href}
                       onClick={() => setMobileOpen(false)}
                       className="flex items-center justify-between py-3.5 text-base font-medium text-ink transition-colors hover:text-accent"
@@ -181,19 +204,19 @@ export function Navbar({
                       <span className="font-mono text-xs text-muted">
                         0{idx + 1}
                       </span>
-                    </a>
+                    </Link>
                   </li>
                 ))}
               </ul>
               <div className="mt-5 pt-4">
-                <a
+                <Link
                   href={cta.href}
                   onClick={() => setMobileOpen(false)}
                   className="flex w-full items-center justify-center gap-2 border border-ink bg-ink px-5 py-3 text-xs font-medium uppercase tracking-[0.16em] text-canvas transition-colors hover:border-accent hover:bg-accent"
                 >
                   <span>{cta.label}</span>
                   <ArrowUpRight className="h-3.5 w-3.5" />
-                </a>
+                </Link>
               </div>
             </Container>
           </motion.div>

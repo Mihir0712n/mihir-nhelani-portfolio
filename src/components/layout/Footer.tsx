@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { ArrowUp, ArrowUpRight } from "lucide-react";
 import { Container } from "@/components/ui/Container";
 import type { NavItem, SocialLink } from "@/types/portfolio";
@@ -63,12 +64,12 @@ export function Footer({
             <ul className="space-y-2.5">
               {navigation.map((item) => (
                 <li key={item.href}>
-                  <a
+                  <Link
                     href={item.href}
                     className="text-sm text-neutral-300 transition-colors hover:text-canvas"
                   >
                     {item.label}
-                  </a>
+                  </Link>
                 </li>
               ))}
             </ul>

@@ -29,6 +29,9 @@ const jetbrainsMono = JetBrains_Mono({
   display: "swap",
 });
 
+const googleVerification =
+  process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION?.trim();
+
 export const metadata: Metadata = {
   metadataBase: new URL(portfolioConfig.brand.siteUrl),
   title: {
@@ -37,8 +40,9 @@ export const metadata: Metadata = {
   },
   description: portfolioConfig.seo.description,
   keywords: portfolioConfig.seo.keywords,
-  authors: [{ name: portfolioConfig.brand.name }],
+  authors: [{ name: portfolioConfig.brand.name, url: portfolioConfig.brand.siteUrl }],
   creator: portfolioConfig.brand.name,
+  publisher: portfolioConfig.brand.name,
   openGraph: {
     type: "website",
     locale: portfolioConfig.seo.ogLocale,
@@ -46,25 +50,29 @@ export const metadata: Metadata = {
     siteName: portfolioConfig.brand.name,
     title: portfolioConfig.seo.title,
     description: portfolioConfig.seo.description,
-    images: [
-      {
-        url: portfolioConfig.hero.profileImage.src,
-        width: 1024,
-        height: 597,
-        alt: portfolioConfig.hero.profileImage.alt,
-      },
-    ],
   },
   twitter: {
     card: "summary_large_image",
     title: portfolioConfig.seo.title,
     description: portfolioConfig.seo.description,
-    images: [portfolioConfig.hero.profileImage.src],
   },
   robots: {
     index: true,
     follow: true,
+    googleBot: {
+      index: true,
+      follow: true,
+      "max-image-preview": "large",
+      "max-snippet": -1,
+    },
   },
+  ...(googleVerification
+    ? {
+        verification: {
+          google: googleVerification,
+        },
+      }
+    : {}),
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
@@ -72,9 +80,34 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     "@context": "https://schema.org",
     "@type": "Person",
     name: portfolioConfig.brand.name,
-    jobTitle: portfolioConfig.brand.role,
+    jobTitle: "React Native, React & Next.js Developer",
+    description: portfolioConfig.seo.description,
     url: portfolioConfig.brand.siteUrl,
     email: `mailto:${portfolioConfig.contact.email}`,
+    address: {
+      "@type": "PostalAddress",
+      addressLocality: "Ahmedabad",
+      addressRegion: "Gujarat",
+      addressCountry: "IN",
+    },
+    worksFor: {
+      "@type": "Organization",
+      name: "Strivedge Technolabs Pvt Ltd",
+    },
+    affiliation: {
+      "@type": "CollegeOrUniversity",
+      name: "GLS University",
+    },
+    knowsAbout: [
+      "Frontend Development",
+      "React.js",
+      "Next.js",
+      "React Native",
+      "TypeScript",
+      "Tailwind CSS",
+      "WordPress",
+      "Django",
+    ],
     sameAs: [portfolioConfig.contact.linkedinUrl],
   };
 
